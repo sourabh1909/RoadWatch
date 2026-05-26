@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoadWatch AI | Transparency & Accountability Civic Platform</title>
+  <meta name="description" content="AI-Powered civic-tech platform that enables citizens to monitor road quality, track public spending, and report issues.">
+  
+  <!-- Modern Geometric Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet GIS Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom Design System & Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  
+  <!-- Background Mesh Glows -->
+  <div class="mesh-glow mesh-glow-1"></div>
+  <div class="mesh-glow mesh-glow-2"></div>
+  
+  <!-- Offline Global Banner -->
+  <div class="offline-banner" id="offlineBanner">
+    <div class="offline-banner-content">
+      <i class="fa-solid fa-cloud-slash animated-pulse"></i>
+      <span><strong>Offline Mode Active:</strong> Low-network conditions simulated. New reports will be saved locally.</span>
+    </div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Top Hub Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-road-barrier"></i>
+          <span class="pulse-ring"></span>
+        </div>
+        <div class="logo-text">
+          <h1>RoadWatch <span class="badge-ai">AI</span></h1>
+          <p>Transparency & Accountability Hub</p>
+        </div>
+      </div>
+      
+      <!-- Stats Summary (Header Quick-view) -->
+      <div class="header-stats-hub hide-mobile">
+        <div class="header-stat">
+          <span class="stat-label">Coverage</span>
+          <span class="stat-val" id="headerStatCoverage">Global</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">Condition Index</span>
+          <span class="stat-val score-good" id="headerStatCondition">84%</span>
+        </div>
+        <div class="header-stat">
+          <span class="stat-label">Budget Tracked</span>
+          <span class="stat-val text-gradient" id="headerStatBudget">₹4.8k Cr</span>
+        </div>
+      </div>
+      
+      <!-- Top Actions Control Panel -->
+      <div class="header-controls">
+        
+        <!-- Global Jurisdiction Selector -->
+        <div class="control-group">
+          <label for="countrySelect" class="control-label"><i class="fa-solid fa-globe"></i> Region</label>
+          <div class="select-wrapper">
+            <select id="countrySelect">
+              <option value="IN" selected>🇮🇳 India (INR - ₹)</option>
+              <option value="US">🇺🇸 United States (USD - $)</option>
+              <option value="ZA">🇿🇦 South Africa (ZAR - R)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Global Portal Role Selector -->
+        <div class="control-group">
+          <label for="roleSelect" class="control-label"><i class="fa-solid fa-user-shield"></i> Portal Mode</label>
+          <div class="select-wrapper">
+            <select id="roleSelect">
+              <option value="citizen" selected>👤 Citizen Hub</option>
+              <option value="engineer">🛡️ PWD Engineer</option>
+              <option value="contractor">👷 Contractor Deck</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Network Simulation Switcher -->
+        <div class="control-group">
+          <label class="control-label"><i class="fa-solid fa-wifi"></i> Connection Status</label>
+          <div class="status-toggle-wrapper">
+            <span class="toggle-status-label online" id="connectionText">ONLINE</span>
+            <label class="switch">
+              <input type="checkbox" id="networkToggle" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Notifications Menu -->
+        <div class="notification-bell" id="notificationTrigger">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notification-badge" id="notiBadge">3</span>
+          <div class="notification-dropdown" id="notiDropdown">
+            <div class="noti-header">
+              <h3>System Dispatch Alerts</h3>
+              <span class="mark-read">Clear</span>
+            </div>
+            <div class="noti-list" id="notiList">
+              <div class="noti-item info">
+                <div class="noti-icon"><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="noti-body">
+                  <p>Complaint #RW-910 routed successfully to Executive Engineer</p>
+                  <span>2 mins ago</span>
+                </div>
+              </div>
+              <div class="noti-item success">
+                <div class="noti-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="noti-body">
+                  <p>PWD finalized repair on Sector 4 road. Audit approved.</p>
+                  <span>1 hour ago</span>
+                </div>
+              </div>
+              <div class="noti-item warning">
+                <div class="noti-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="noti-body">
+                  <p>Budget discrepancy flagged for contractor Ashoka Projects</p>
+                  <span>4 hours ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </header>
+    
+    <!-- Main Dashboard Body -->
+    <main class="dashboard-body">
+      
+      <!-- LEFT MODULE: GIS Interactive Mapping Engine -->
+      <section class="left-pane">
+        <div class="pane-card map-card">
+          <div class="card-header">
+            <div class="header-title">
+              <i class="fa-solid fa-map-location-dot text-gradient-primary"></i>
+              <h2>Interactive GIS Infrastructure Map</h2>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><span class="color-dot status-excel"></span> Excellent</span>
+              <span class="legend-item"><span class="color-dot status-good"></span> Good</span>
+              <span class="legend-item"><span class="color-dot status-fair"></span> Fair</span>
+              <span class="legend-item"><span class="color-dot status-poor"></span> Poor</span>
+              <span class="legend-item"><span class="color-dot status-crit"></span> Critical</span>
+            </div>
+          </div>
+          
+          <div class="map-wrapper">
+            <div id="map"></div>
+            
+            <!-- Map Layers Float Selector (Satellite, Heatmap) -->
+            <div class="map-layer-selector">
+              <button class="layer-btn active" id="btnLayerDark" title="Midnight Vector Dark"><i class="fa-solid fa-moon"></i> Base Dark</button>
+              <button class="layer-btn" id="btnLayerSat" title="Satellite Imagery"><i class="fa-solid fa-earth-americas"></i> Satellite</button>
+              <span class="layer-divider"></span>
+              <button class="layer-btn" id="btnLayerHeat" title="Toggle AI Heatmap"><i class="fa-solid fa-fire-flame-curved"></i> AI Heatmap</button>
+            </div>
+            
+            <!-- Map Overlay Quick Action Guide -->
+            <div class="map-overlay-guide">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>Click on any colored road segment or marker pin to view transparency & public audit logs</span>
+            </div>
+          </div>
+          
+          <!-- Selected Road / Element details display card -->
+          <div class="road-quick-details-card" id="roadDetailsCard">
+            <div class="card-content-empty" id="roadDetailsEmpty">
+              <i class="fa-solid fa-location-crosshairs animated-pulse"></i>
+              <p>Select a road polyline or complaint marker on the map to query the public ledger, contractor audits, and routed engineers.</p>
+            </div>
+            <div class="card-content-filled hidden" id="roadDetailsFilled">
+              <div class="details-top">
+                <div class="road-meta">
+                  <span class="road-badge" id="detailRoadType">NH-48</span>
+                  <h3 id="detailRoadName">Delhi-Mumbai Highway (Sector 2)</h3>
+                  <p class="road-loc"><i class="fa-solid fa-map-pin"></i> <span id="detailRoadLocation">Delhi NCR, India</span></p>
+                </div>
+                <div class="road-health-indicator">
+                  <span class="health-label">Condition Rating</span>
+                  <span class="health-value text-gradient-crit" id="detailRoadCondition">Fair</span>
+                </div>
+              </div>
+              
+              <div class="details-grid">
+                <div class="detail-box">
+                  <span class="d-label">Assigned Contractor</span>
+                  <span class="d-val text-emphasis" id="detailRoadContractor">L&T Infrastructure</span>
+                </div>
+                <div class="detail-box">
+                  <span class="d-label">Last Relayed</span>
+                  <span class="d-val" id="detailRoadLastRelay">12 Nov 2024</span>
+                </div>
+                <div class="detail-box">
+                  <span class="d-label">Allocated Budget</span>
+                  <span class="d-val text-primary" id="detailRoadBudget">₹425.00 Cr</span>
+                </div>
+                <div class="detail-box">
+                  <span class="d-label">Expended Budget</span>
+                  <span class="d-val text-warning" id="detailRoadSpent">₹398.50 Cr</span>
+                </div>
+              </div>
+              
+              <div class="routing-engineer-card">
+                <div class="engineer-photo">
+                  <img src="" alt="Executive Engineer" id="detailEngPhoto">
+                  <i class="fa-solid fa-shield-halved authority-badge" title="Verified Public Authority"></i>
+                </div>
+                <div class="engineer-info">
+                  <span class="eng-dept" id="detailEngDept">Public Works Department (PWD)</span>
+                  <h4 id="detailEngName">Mr. Rajesh Varma</h4>
+                  <p class="eng-title">Executive Division Engineer</p>
+                  <p class="eng-contact"><i class="fa-solid fa-envelope"></i> <span id="detailEngEmail">r.varma@gov.in</span></p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnContactEng" title="Contact Executive Engineer">
+                  <i class="fa-solid fa-envelope"></i> Contact
+                </button>
+              </div>
+              
+              <!-- BEFORE-AND-AFTER SLIDER OVERLAY WIDGET (NEW) -->
+              <div class="repair-slider-wrapper hidden" id="detailRepairSlider">
+                <h4 class="slider-section-title"><i class="fa-solid fa-scale-balanced text-gradient-primary"></i> Before vs. After Patch Auditing</h4>
+                <div class="before-after-slider">
+                  <div class="slider-img img-before">
+                    <img src="" alt="Defect Before" id="imgBefore">
+                    <span class="slider-badge badge-before">BEFORE COMPLAINT</span>
+                  </div>
+                  <div class="slider-img img-after" id="imgAfterClip">
+                    <img src="" alt="Repaired Road" id="imgAfter">
+                    <span class="slider-badge badge-after">AFTER REPAIR</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="50" class="comparison-range-slider" id="compSlider" aria-label="Compare before and after">
+                  <div class="slider-bar" id="compSliderLine">
+                    <div class="slider-handle"><i class="fa-solid fa-left-right"></i></div>
+                  </div>
+                </div>
+                <p class="slider-help-text">Drag the vertical bar to inspect asphalt alignment and sealing quality.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- RIGHT MODULE: Interactive Control Glass Pane (Tabs) -->
+      <section class="right-pane">
+        
+        <!-- Navigation Tab Switches -->
+        <nav class="pane-tabs">
+          <button class="tab-btn active" data-tab="tabChatbot">
+            <i class="fa-solid fa-robot"></i> AI Chatbot
+          </button>
+          <button class="tab-btn" data-tab="tabReport">
+            <i class="fa-solid fa-camera-retro"></i> AI Scan & Report
+          </button>
+          <button class="tab-btn" data-tab="tabTransparency">
+            <i class="fa-solid fa-chart-line"></i> Transparency Ledger
+          </button>
+          <button class="tab-btn" data-tab="tabSync">
+            <i class="fa-solid fa-arrows-spin"></i> Offline Sync Queue
+            <span class="badge-sync-count hidden" id="syncCountBadge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="tabCivicHero">
+            <i class="fa-solid fa-award"></i> Civic Hero Hub
+          </button>
+        </nav>
+        
+        <div class="tab-content-container">
+          
+          <!-- TAB 1: AI Chatbot "Roadie" -->
+          <div class="tab-content active" id="tabChatbot">
+            <div class="chatbot-header">
+              <div class="chat-agent-info">
+                <div class="agent-avatar">
+                  <i class="fa-solid fa-user-astronaut"></i>
+                  <span class="status-dot online"></span>
+                </div>
+                <div>
+                  <h3>Roadie AI</h3>
+                  <span class="agent-subtitle">Infrastructure Transparency Specialist</span>
+                </div>
+              </div>
+              <button class="btn-clear-chat" title="Clear Chat History" id="btnClearChat">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-msg system">
+                <div class="msg-bubble">
+                  <p>👋 Hello! I am <strong>Roadie</strong>, your AI transparency coordinator. You can ask me questions about local roads, audit contractors, query public budget resources, or report infrastructure damage.</p>
+                </div>
+              </div>
+              <div class="chat-msg agent">
+                <div class="msg-bubble">
+                  <p>How can I assist you today? Feel free to write a message or click one of the quick inquiries below:</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick Suggestions Chips -->
+            <div class="chat-suggestions-container">
+              <span class="suggest-chip" data-query="Query road status of NH-48">🔍 Health of NH-48?</span>
+              <span class="suggest-chip" data-query="Who is the contractor for Bangalore SH-17?">👷 Contractor for SH-17?</span>
+              <span class="suggest-chip" data-query="Check budget spending for current region">💰 Check Budget Spending</span>
+              <span class="suggest-chip" data-query="How does complaint routing work?">⚙️ How routing works?</span>
+            </div>
+            
+            <div class="chat-input-area">
+              <input type="text" placeholder="Query contractor audits, budget spent, or road health..." id="chatInput">
+              <button class="btn btn-primary" id="btnSendChat">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+          
+          <!-- TAB 2: AI Scan & Report Wizard -->
+          <div class="tab-content" id="tabReport">
+            
+            <!-- Citizen Mode Panel (Default) -->
+            <div class="role-citizen-only" id="portalCitizenPanel">
+              <div class="report-container">
+                <div class="report-intro">
+                  <h3><i class="fa-solid fa-microchip"></i> Smart Automated Incident Filing</h3>
+                  <p>Upload a photo of the road damage. Our AI computer vision model will instantly determine severity, extract attributes, map jurisdiction, and target the correct Executive Engineer.</p>
+                </div>
+                
+                <!-- Real-time Image Scan Simulator -->
+                <div class="report-row-flex">
+                  <div class="image-uploader-card">
+                    <div class="upload-dropzone" id="dropzone">
+                      <input type="file" id="fileInput" accept="image/*" class="hidden">
+                      <div class="dropzone-text" id="dropzoneText">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p class="main-drop">Drag & drop road image or click to browse</p>
+                        <p class="sub-drop">Supports JPG, PNG (Max 5MB)</p>
+                      </div>
+                      
+                      <!-- Preview Box & Scanning Animation Grid -->
+                      <div class="preview-box hidden" id="previewBox">
+                        <img src="" alt="Damage Preview" id="previewImg">
+                        <div class="laser-scanner" id="laserScanner"></div>
+                        <div class="ai-bounding-box hidden" id="boundingBox">
+                          <span class="box-label" id="boxLabel">Pothole: 94%</span>
+                        </div>
+                        <div class="scanning-overlay" id="scanningOverlay">
+                          <div class="spinner"></div>
+                          <span>Neural Network Classifying...</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <!-- Sample Images to click and scan immediately -->
+                    <div class="sample-selection">
+                      <span class="sample-label">Or use an AI demo sample:</span>
+                      <div class="sample-grid">
+                        <div class="sample-item" data-type="pothole" title="Pothole Damage">
+                          <div class="sample-thumb pothole-thumb"></div>
+                          <span>Pothole</span>
+                        </div>
+                        <div class="sample-item" data-type="crack" title="Structural Asphalt Crack">
+                          <div class="sample-thumb crack-thumb"></div>
+                          <span>Asphalt Crack</span>
+                        </div>
+                        <div class="sample-item" data-type="water" title="Waterlogging / Flooding">
+                          <div class="sample-thumb water-thumb"></div>
+                          <span>Waterlogging</span>
+                        </div>
+                        <div class="sample-item" data-type="lane" title="Faded Lane Markings">
+                          <div class="sample-thumb lane-thumb"></div>
+                          <span>Faded Lanes</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Complaint Form Fields (Auto-filled by AI) -->
+                  <div class="form-container-card">
+                    <form id="complaintForm">
+                      <div class="form-row-grid">
+                        <div class="form-group">
+                          <label for="frmCategory">Detected Category</label>
+                          <input type="text" id="frmCategory" readonly placeholder="Awaiting image scan..." class="readonly-input">
+                        </div>
+                        <div class="form-group">
+                          <label for="frmSeverity">Estimated Severity</label>
+                          <input type="text" id="frmSeverity" readonly placeholder="Awaiting image scan..." class="readonly-input">
+                        </div>
+                      </div>
+                      
+                      <div class="form-group">
+                        <label for="frmRoadSelect">Linked Infrastructure Route</label>
+                        <select id="frmRoadSelect" required>
+                          <option value="" disabled selected>-- Detect or Select Route --</option>
+                          <!-- Dynamic Options loaded by JS based on Country -->
+                        </select>
+                      </div>
+                      
+                      <div class="form-row-grid">
+                        <div class="form-group">
+                          <label for="frmGPS">Geo-Coordinates (GPS)</label>
+                          <input type="text" id="frmGPS" required placeholder="E.g., 28.6139, 77.2090" readonly class="readonly-input">
+                        </div>
+                        <div class="form-group">
+                          <label for="frmPriority">Calculated Priority</label>
+                          <span class="priority-badge-input" id="priorityBadge">AWAITING SCAN</span>
+                        </div>
+                      </div>
+                      
+                      <!-- Routed Destination Division Card -->
+                      <div class="routing-alert-card hidden" id="routingAlertCard">
+                        <div class="r-icon"><i class="fa-solid fa-arrow-turn-down"></i></div>
+                        <div class="r-body">
+                          <h4>Smart Routed Authority:</h4>
+                          <p class="r-dept" id="routeTargetDept">PWD North Division</p>
+                          <p class="r-engineer">Assigned Auditor: <strong id="routeTargetEng">Mr. Rajesh Varma</strong></p>
+                          <span class="r-info-note">GPS position verified inside official jurisdiction. Official dispatch email prepared.</span>
+                        </div>
+                      </div>
+                      
+                      <div class="form-group">
+                        <label for="frmDescription">Citizen Incident Description</label>
+                        <textarea id="frmDescription" rows="2" placeholder="Provide extra details on structural failure, hazard level, or traffic obstruction..."></textarea>
+                      </div>
+                      
+                      <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnSubmitReport" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> File & Dispatch Official Complaint
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Division Engineer Mode Panel -->
+            <div class="role-engineer-only hidden" id="portalEngineerPanel">
+              <div class="report-container">
+                <div class="report-intro">
+                  <h3><i class="fa-solid fa-user-shield text-gradient-primary"></i> PWD Engineering Dispatch & Audit Center</h3>
+                  <p>Review incoming citizen complaints, verify AI detections, and assign formal repair work orders to registered road contractors.</p>
+                </div>
+                
+                <div class="engineer-layout-grid">
+                  <!-- Pending Incidents list -->
+                  <div class="engineer-queue-card">
+                    <h4>Active Pending Verification Queue</h4>
+                    <div class="engineer-queue-list" id="engineerQueueList">
+                      <!-- Filled dynamically by JS -->
+                    </div>
+                  </div>
+                  
+                  <!-- Dispatch Form Card -->
+                  <div class="engineer-dispatch-card">
+                    <h4>Verify & Issue Maintenance Contract</h4>
+                    <div class="dispatcher-empty-state" id="dispatchEmptyState">
+                      <i class="fa-solid fa-clipboard-check animated-pulse"></i>
+                      <p>Select a pending ticket from the queue to issue a repair dispatch.</p>
+                    </div>
+                    <form id="dispatchForm" class="hidden">
+                      <input type="hidden" id="dispTicketId">
+                      <div class="form-group">
+                        <label>Selected Defect Detail</label>
+                        <p class="disp-defect-summary" id="dispDefectSummary">Pothole on NH-48</p>
+                      </div>
+                      <div class="form-row-grid">
+                        <div class="form-group">
+                          <label for="dispContractorSelect">Assign Registered Contractor</label>
+                          <select id="dispContractorSelect" required>
+                            <option value="" disabled selected>-- Select Contractor --</option>
+                            <!-- Contractors loaded dynamically -->
+                          </select>
+                        </div>
+                        <div class="form-group">
+                          <label for="dispUrgency">Priority Classification</label>
+                          <select id="dispUrgency">
+                            <option value="CRITICAL">🔴 CRITICAL DISPATCH</option>
+                            <option value="HIGH">🟠 HIGH</option>
+                            <option value="MEDIUM" selected>🟡 MEDIUM</option>
+                            <option value="LOW">🔵 LOW</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row-grid">
+                        <div class="form-group">
+                          <label for="dispBudget">Allocated Budget (₹/$/R)</label>
+                          <input type="number" id="dispBudget" placeholder="E.g., 4.5" required step="0.01">
+                        </div>
+                        <div class="form-group">
+                          <label>Linked Infrastructure</label>
+                          <p class="disp-road-name" id="dispRoadName">NH-48 expressway</p>
+                        </div>
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnDispatchWork">
+                        <i class="fa-solid fa-file-contract"></i> Dispatch Work Order & Sign Ledger
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Road Contractor Mode Panel -->
+            <div class="role-contractor-only hidden" id="portalContractorPanel">
+              <div class="report-container">
+                <div class="report-intro">
+                  <h3><i class="fa-solid fa-helmet-safety text-gradient-primary"></i> Contractor Operations & Audit Verification Deck</h3>
+                  <p>Execute assigned maintenance tickets and submit real-time photographic proof to trigger our backend AI planar repair verification engine.</p>
+                </div>
+                
+                <div class="contractor-layout-grid">
+                  <!-- Contractor active jobs list -->
+                  <div class="contractor-jobs-card">
+                    <h4>Assigned Maintenance Orders</h4>
+                    <div class="contractor-jobs-list" id="contractorJobsList">
+                      <!-- Filled dynamically by JS -->
+                    </div>
+                  </div>
+                  
+                  <!-- Proof of Repair upload panel -->
+                  <div class="contractor-verification-card">
+                    <h4>Submit Proof of Completed Repair</h4>
+                    <div class="contractor-empty-state" id="contractorEmptyState">
+                      <i class="fa-solid fa-camera-retro animated-pulse"></i>
+                      <p>Select an active contract from the left list to upload asphalt patch verification photo.</p>
+                    </div>
+                    
+                    <div class="contractor-verification-flow hidden" id="contractorVerificationFlow">
+                      <h5 id="verifJobTitle">Job: NH-48 Sector 2 Pothole</h5>
+                      <p class="verif-job-meta" id="verifJobMeta">Assigned by PWD North Division. Budget: ₹2.5 Cr</p>
+                      
+                      <div class="contractor-uploader-box" id="contractorDropzone">
+                        <input type="file" id="contractorFileInput" accept="image/*" class="hidden">
+                        <div class="contractor-dropzone-text" id="contractorDropzoneText">
+                          <i class="fa-solid fa-cloud-arrow-up"></i>
+                          <p class="main-drop">Drag & drop repair proof photo or click</p>
+                          <p class="sub-drop">Supports JPG, PNG. Image will be audited by the AI backend.</p>
+                        </div>
+                        
+                        <!-- Preview Box & Scanning Animation Grid -->
+                        <div class="preview-box contractor-preview-box hidden" id="contractorPreviewBox">
+                          <img src="" alt="Repair Preview" id="contractorPreviewImg">
+                          <div class="laser-scanner" id="contractorLaserScanner"></div>
+                          <div class="scanning-overlay" id="contractorScanningOverlay">
+                            <div class="spinner"></div>
+                            <span>AI Backend Scanning Structural Integrity...</span>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <!-- AI Verification Result Output -->
+                      <div class="verification-result-alert hidden" id="verifResultAlert">
+                        <div class="verif-res-icon" id="verifResultIcon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="verif-res-body">
+                          <h4 id="verifResultHeader">APPROVED</h4>
+                          <p id="verifResultText">No structural anomalies detected. Planar smoothness index is excellent.</p>
+                          <div class="planar-index-metric">
+                            <span>Planar Surface Smoothness Index:</span>
+                            <strong id="planarMetricText">98.5%</strong>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <button class="btn btn-primary btn-block btn-lg hidden" id="btnFinalizeRepair" disabled>
+                        <i class="fa-solid fa-signature"></i> Sign Accountability Log & Close Ticket
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          
+          <!-- TAB 3: Transparency Ledger & Analytics -->
+          <div class="tab-content" id="tabTransparency">
+            <div class="transparency-container">
+              <div class="dashboard-section-intro">
+                <h3><i class="fa-solid fa-chart-pie"></i> Public Allocation & Transparency Ledger</h3>
+                <p>Consolidated budgetary disclosures, audited expenditures, and public contractor scoring databases to drive full administrative accountability.</p>
+              </div>
+              
+              <!-- Stat Mini Row -->
+              <div class="metrics-row">
+                <div class="metric-card shadow-sm">
+                  <div class="metric-icon bg-soft-primary"><i class="fa-solid fa-building-columns"></i></div>
+                  <div class="metric-data">
+                    <span class="m-val" id="transTotalSanctioned">₹4,850 Cr</span>
+                    <span class="m-label">Sanctioned Budgets</span>
+                  </div>
+                </div>
+                <div class="metric-card shadow-sm">
+                  <div class="metric-icon bg-soft-warning"><i class="fa-solid fa-receipt"></i></div>
+                  <div class="metric-data">
+                    <span class="m-val" id="transTotalSpent">₹4,210 Cr</span>
+                    <span class="m-label">Audited Expenditure</span>
+                  </div>
+                </div>
+                <div class="metric-card shadow-sm">
+                  <div class="metric-icon bg-soft-success"><i class="fa-solid fa-percent"></i></div>
+                  <div class="metric-data">
+                    <span class="m-val" id="transUtilization">86.8%</span>
+                    <span class="m-label">Fund Utilization Rate</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Charts Columns -->
+              <div class="charts-row">
+                <div class="chart-card">
+                  <h4>Budget Breakdown per Route</h4>
+                  <div class="chart-wrapper">
+                    <!-- Standard HTML fallback visual bar graph if Chart.js is not loaded or for perfect aesthetic styling -->
+                    <canvas id="budgetChart"></canvas>
+                  </div>
+                </div>
+                <div class="chart-card">
+                  <h4>Capital Funding Sources</h4>
+                  <div class="chart-wrapper">
+                    <canvas id="fundingChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- NEW Section: Predictive AI Road Degradation & Climate Stress Simulator -->
+              <div class="degradation-forecaster-card shadow-sm">
+                <div class="section-title-row flex-column-mobile">
+                  <div class="title-with-badge">
+                    <h4><i class="fa-solid fa-brain text-gradient-primary"></i> Predictive AI Road Degradation & Climate Stress Simulator</h4>
+                    <span class="badge-forecast">AI Live Model</span>
+                  </div>
+                  <!-- Climate & Traffic Stress Simulator buttons -->
+                  <div class="stress-control-console">
+                    <span class="console-label"><i class="fa-solid fa-gears"></i> Stress Simulator:</span>
+                    <button class="btn btn-secondary btn-sm" id="btnStressMonsoon" title="Simulate heavy monsoon downpours"><i class="fa-solid fa-cloud-showers-heavy text-primary"></i> Trigger Monsoon</button>
+                    <button class="btn btn-secondary btn-sm" id="btnStressFreight" title="Simulate high heavy-vehicle transit frequency"><i class="fa-solid fa-truck-moving text-warning"></i> Increase Freight</button>
+                    <button class="btn btn-secondary btn-sm" id="btnStressMaterials" title="Simulate low grade bitumen binder mixtures"><i class="fa-solid fa-triangle-exclamation text-danger"></i> Poor Bitumen</button>
+                  </div>
+                </div>
+                
+                <div class="forecaster-content-layout">
+                  <div class="forecast-chart-wrapper">
+                    <canvas id="degradationForecastChart"></canvas>
+                  </div>
+                  
+                  <div class="forecast-metrics-panel">
+                    <h5>Infrastructure Hazard Risk Metrics</h5>
+                    <div class="forecast-alert-box" id="forecastAlertBox">
+                      <i class="fa-solid fa-shield-halved animated-pulse text-success" id="forecastAlertIcon"></i>
+                      <div>
+                        <h6 id="forecastAlertHeader">Standard Highway Stress Active</h6>
+                        <p id="forecastDescription">Road surface binders experiencing standard heavy vehicle wear and environmental drying. Bitumen levels stable.</p>
+                      </div>
+                    </div>
+                    
+                    <div class="forecast-table-wrapper">
+                      <table class="forecast-table">
+                        <thead>
+                          <tr>
+                            <th>Route</th>
+                            <th>Axle-Load</th>
+                            <th>Est. Failure (90d)</th>
+                            <th>Action Schedule</th>
+                          </tr>
+                        </thead>
+                        <tbody id="forecastTableBody">
+                          <!-- Filled dynamically by JS -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Contractor Leaderboard and performance index -->
+              <div class="contractors-leaderboard-card">
+                <div class="section-title-row">
+                  <h4>Contractor Accountability Index</h4>
+                  <div class="audit-header-actions">
+                    <button class="btn btn-primary btn-sm" id="btnExportPDF" title="Export Public Ledger & Audits as PDF">
+                      <i class="fa-solid fa-file-pdf"></i> Export Executive Audit Report (PDF)
+                    </button>
+                    <span class="data-update-label"><i class="fa-regular fa-clock"></i> Weekly Audit Sync</span>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Contractor Enterprise</th>
+                        <th>Projects</th>
+                        <th>Allocated Budget</th>
+                        <th>Quality Index</th>
+                        <th>Avg Resolution</th>
+                        <th>Performance Score</th>
+                      </tr>
+                    </thead>
+                    <tbody id="contractorTableBody">
+                      <!-- Dynamic Rows loaded by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- TAB 4: Offline Sync & Active Dispatch Center -->
+          <div class="tab-content" id="tabSync">
+            <div class="sync-container">
+              <div class="sync-banner-split">
+                <div class="sync-banner-text">
+                  <h3><i class="fa-solid fa-circle-nodes"></i> Offline Sync Hub</h3>
+                  <p>In low-network conditions, RoadWatch preserves complaints securely in local cache memory (IndexedDB simulator). Once network connectivity is restored, they sync instantly.</p>
+                </div>
+                <div class="sync-status-indicator online" id="syncPageConnection">
+                  <div class="sync-pulse"></div>
+                  <span>ONLINE CONNECTION RESTORED</span>
+                </div>
+              </div>
+              
+              <!-- Offline cached items drawer -->
+              <div class="offline-queue-section">
+                <div class="section-title-row">
+                  <h4>Local Outbox Cache (Pending Sync)</h4>
+                  <button class="btn btn-secondary btn-sm" id="btnSyncTrigger" disabled>
+                    <i class="fa-solid fa-arrows-spin"></i> Trigger Sync Manual
+                  </button>
+                </div>
+                
+                <div class="queue-list-card" id="queueListEmpty">
+                  <i class="fa-solid fa-circle-check text-gradient-success"></i>
+                  <h5>Local cache outbox is empty!</h5>
+                  <p>No complaints pending network upload. Switch connection off to test offline filing.</p>
+                </div>
+                
+                <div class="queue-list-container hidden" id="queueListContainer">
+                  <!-- Dynamic cached items show up here -->
+                </div>
+              </div>
+              
+              <!-- Active Incidents Trackers (Global complaints feed) -->
+              <div class="active-reports-section">
+                <div class="section-title-row">
+                  <h4>Active Citizen Incident Registry</h4>
+                  <span class="badge-status-total" id="activeIncidentsCount">4 Active</span>
+                </div>
+                
+                <div class="reports-vertical-stack" id="incidentsStack">
+                  <!-- Dynamic Incidents feed with tracking bars loaded by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- TAB 5: Civic Hero Hub -->
+          <div class="tab-content" id="tabCivicHero">
+            <div class="hero-container">
+              <div class="hero-profile-card">
+                <div class="hero-avatar-area">
+                  <div class="hero-avatar-glow">
+                    <i class="fa-solid fa-medal"></i>
+                  </div>
+                  <div class="hero-level-badge">LVL <span id="heroLevel">1</span></div>
+                </div>
+                <div class="hero-meta-area">
+                  <h3 id="heroTitle">Pothole Patrol Recruit</h3>
+                  <p class="hero-subtitle">Civic Integrity & Transit Guardian</p>
+                  <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xpBarFill" style="width: 25%;"></div>
+                    <span class="xp-text" id="xpText">150 / 600 XP</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Personal Impact Stats -->
+              <div class="hero-impact-row">
+                <div class="impact-stat-card">
+                  <div class="i-stat-icon text-success"><i class="fa-solid fa-car-burst"></i></div>
+                  <div class="i-stat-body">
+                    <span class="i-stat-val" id="statCostSaved">₹12,500</span>
+                    <span class="i-stat-label">Suspension Damage Saved</span>
+                  </div>
+                </div>
+                <div class="impact-stat-card">
+                  <div class="i-stat-icon text-warning"><i class="fa-solid fa-shield-heart"></i></div>
+                  <div class="i-stat-body">
+                    <span class="i-stat-val" id="statAccidents">1 Incident</span>
+                    <span class="i-stat-label">Accidents Preempted</span>
+                  </div>
+                </div>
+                <div class="impact-stat-card">
+                  <div class="i-stat-icon text-primary"><i class="fa-solid fa-bolt-lightning"></i></div>
+                  <div class="i-stat-body">
+                    <span class="i-stat-val" id="statResponseTime">1.8 Days</span>
+                    <span class="i-stat-label">Response Time Accelerated</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Achievements Grid -->
+              <div class="achievements-section">
+                <h4>My Civic Badges</h4>
+                <div class="achievements-grid" id="achievementsGrid">
+                  <div class="achievement-badge unlocked" id="badgeFirstScan" title="Scan your first road defect using AI">
+                    <div class="badge-icon"><i class="fa-solid fa-qrcode"></i></div>
+                    <span class="badge-title">Eagle Eye</span>
+                  </div>
+                  <div class="achievement-badge locked" id="badgeReportTen" title="Submit 10 verified civic complaints">
+                    <div class="badge-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                    <span class="badge-title">Transit Savior</span>
+                  </div>
+                  <div class="achievement-badge locked" id="badgeVerifyThree" title="Audit or verify 3 municipal repair jobs">
+                    <div class="badge-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <span class="badge-title">Integrity Auditor</span>
+                  </div>
+                  <div class="achievement-badge unlocked" id="badgeMonsoon" title="Simulate a climate stress event on local roads">
+                    <div class="badge-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                    <span class="badge-title">Storm Chaser</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      
+    </main>
+    
+    <!-- Footer Branding -->
+    <footer class="app-footer-bar">
+      <p>&copy; 2026 RoadWatch AI Framework &bull; Global Civic Accountability Alliance. Open Public Data Initiative.</p>
+      <div class="footer-links">
+        <a href="#privacy"><i class="fa-solid fa-shield"></i> Privacy Protocol</a>
+        <a href="#audit"><i class="fa-solid fa-scale-balanced"></i> Public Audit Terms</a>
+        <a href="https://github.com" target="_blank"><i class="fa-brands fa-github"></i> Open Source</a>
+      </div>
+    </footer>
+    
+  </div>
+  
+  <!-- Premium Success Modal for Synced Items -->
+  <div class="modal-backdrop hidden" id="syncModal">
+    <div class="modal-card">
+      <div class="modal-icon success">
+        <i class="fa-solid fa-cloud-arrow-up animated-bounce"></i>
+        <div class="success-sparks"></div>
+      </div>
+      <h2>Civic Sync Completed</h2>
+      <p>Your locally cached offline complaints have been safely uploaded to the RoadWatch mainframe. Jurisdiction engines have verified the GPS locations and dispatched emails to the executive division engineers.</p>
+      
+      <div class="modal-sync-list" id="modalSyncList">
+        <!-- List of synced items will populate here -->
+      </div>
+      
+      <button class="btn btn-primary" id="btnDismissModal">Acknowledge</button>
+    </div>
+  </div>
+
+  <!-- Premium Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Leaflet GIS Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- ChartJS Dynamic Dashboard Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Core Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
